@@ -565,6 +565,12 @@ func (rep *Rep) blockReplace(src string) string {
 	if err != nil {
 		return src
 	}
+	if cName != "" && simJa != "" {
+		trimmed := strings.TrimRight(simJa, " \t\r\n")
+		if i := strings.LastIndex(trimmed, "("); i >= 0 && stripNL(trimmed[i:]) == cName {
+			ret = strings.Replace(ret, simJa, strings.TrimRight(trimmed[:i], " \t\r\n"), 1)
+		}
+	}
 
 	org := REVHIGHHUN2.ReplaceAllString(body, "&#45;&#45;-")
 	org = REVHIGHHUN.ReplaceAllString(org, "&#45;-")
@@ -722,10 +728,18 @@ func replaceDst(score float64, enStr string, simJa string, mtJa string) (string,
 	if simJa != "" && !sameTags(enStr, simJa) {
 		simJa = TagMismatchMark + simJa
 	}
+	// 100% マッチの場合はマッチ度を省略
+	isPerfectMatch := score >= 100
 	switch {
 	case simJa != "" && mtJa != "":
+		if isPerfectMatch {
+			return fmt.Sprintf("%s\n《機械翻訳》%s", simJa, mtJa), nil
+		}
 		return fmt.Sprintf("《マッチ度[%f]》%s\n《機械翻訳》%s", score, simJa, mtJa), nil
 	case simJa != "":
+		if isPerfectMatch {
+			return simJa, nil
+		}
 		return fmt.Sprintf("《マッチ度[%f]》%s", score, simJa), nil
 	case mtJa != "":
 		return fmt.Sprintf("《機械翻訳》%s", mtJa), nil
