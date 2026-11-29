@@ -568,7 +568,11 @@ func (rep *Rep) blockReplace(src string) string {
 	if cName != "" && simJa != "" {
 		trimmed := strings.TrimRight(simJa, " \t\r\n")
 		if i := strings.LastIndex(trimmed, "("); i >= 0 && stripNL(trimmed[i:]) == cName {
-			ret = strings.Replace(ret, simJa, strings.TrimRight(trimmed[:i], " \t\r\n"), 1)
+			bodyJa := strings.TrimRight(trimmed[:i], " \t\r\n")
+			if bodyJa == "" && mtJa == "" {
+				return src
+			}
+			ret = strings.Replace(ret, simJa, bodyJa, 1)
 		}
 	}
 
