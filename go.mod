@@ -3,14 +3,14 @@ module github.com/noborus/jpug-doc-tool
 go 1.26.0
 
 require (
-	github.com/Songmu/prompter v0.5.1
-	github.com/agnivade/levenshtein v1.2.1
+	github.com/Songmu/prompter v1.0.0
+	github.com/agnivade/levenshtein v1.2.2
 	github.com/jwalton/gchalk v1.3.0
 	github.com/neurosnap/sentences v1.1.2
 	github.com/noborus/go-textra v0.0.0-20260417111916-32482dd1e490
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
-	golang.org/x/text v0.42.0
+	golang.org/x/text v0.44.0
 )
 
 require (
@@ -23,10 +23,10 @@ require (
 	github.com/sagikazarmark/locafero v0.12.0 // indirect
 	github.com/spf13/afero v1.15.0 // indirect
 	github.com/spf13/cast v1.10.0 // indirect
-	github.com/spf13/pflag v1.0.10 // indirect
+	github.com/spf13/pflag v1.1.0 // indirect
 	github.com/subosito/gotenv v1.6.0 // indirect
-	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/oauth2 v0.37.0 // indirect
-	golang.org/x/sys v0.48.0 // indirect
-	golang.org/x/term v0.46.0 // indirect
+	go.yaml.in/yaml/v3 v3.0.6 // indirect
+	golang.org/x/oauth2 v0.38.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/term v0.48.0 // indirect
 )

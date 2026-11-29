@@ -141,6 +141,89 @@ func TestBlockReplaceUlinkPreservesLinkLines(t *testing.T) {
 	}
 }
 
+func TestBlockReplaceAuthorInSimilarTranslation(t *testing.T) {
+	const en = "Issue a warning after successful MD5 password authentication (Nathan Bossart)"
+	const src = "<para>\n" +
+		"  Issue a warning after successful MD5 password authentication\n" +
+		"  (Nathan Bossart)\n" +
+		"  <ulink url=\"&commit_baseurl;123\">&sect;</ulink>\n" +
+		"</para>"
+	tests := []struct {
+		name      string
+		catalogEn string
+		catalogJa string
+		wantText  string
+		wantMT    bool
+	}{
+		{
+			name:      "matching author",
+			catalogEn: en,
+			catalogJa: "警告を発行します。\n(Nathan\n  Bossart)  ",
+			wantText:  "警告を発行します。",
+		},
+		{
+			name:      "matching author with machine translation",
+			catalogEn: "Issue a warning after successful password authentication (Nathan Bossart)",
+			catalogJa: "警告を発行します。(Nathan Bossart)",
+			wantText:  "警告を発行します。",
+			wantMT:    true,
+		},
+		{
+			name:      "different author remains",
+			catalogEn: en,
+			catalogJa: "警告を発行します。(Tom Lane)",
+			wantText:  "警告を発行します。(Tom Lane)",
+		},
+		{
+			name:      "no author in translation",
+			catalogEn: en,
+			catalogJa: "警告を発行します。",
+			wantText:  "警告を発行します。",
+		},
+		{
+			name:      "translation contains only the author",
+			catalogEn: en,
+			catalogJa: "(Nathan Bossart)",
+			wantText:  "",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rep := Rep{
+				similar: 1,
+				mt:      100,
+				catalogs: []Catalog{{
+					en: tt.catalogEn,
+					ja: tt.catalogJa,
+				}},
+			}
+			got := rep.blockReplace(src)
+			_, translated, ok := strings.Cut(got, "-->\n")
+			if !ok {
+				t.Fatalf("blockReplace() output has no translated section:\n%s", got)
+			}
+			if !strings.Contains(translated, tt.wantText) {
+				t.Errorf("translation missing %q:\n%s", tt.wantText, translated)
+			}
+			if n := strings.Count(translated, "(Nathan Bossart)"); n != 1 {
+				t.Errorf("author count = %d, want 1:\n%s", n, translated)
+			}
+			if hasMT := strings.Contains(translated, "《機械翻訳》"); hasMT != tt.wantMT {
+				t.Errorf("machine translation present = %t, want %t:\n%s", hasMT, tt.wantMT, translated)
+			}
+			if strings.Contains(translated, "(Nathan\n") {
+				t.Errorf("multiline author remains in translation:\n%s", translated)
+			}
+			if !tt.wantMT && !strings.HasPrefix(translated, tt.wantText+"\n(Nathan Bossart)\n") {
+				t.Errorf("unexpected translation:\n%s", translated)
+			}
+			if tt.wantMT && !strings.Contains(translated, tt.wantText+"\n《機械翻訳》") {
+				t.Errorf("author was not removed before machine translation:\n%s", translated)
+			}
+		})
+	}
+}
+
 func TestBlockReplaceCVELineExcluded(t *testing.T) {
 	rep := Rep{
 		similar: 1,
